@@ -5,49 +5,62 @@
 {% block title %}Список объявлений{% endblock %}
 
 {% block content %}
-    <h1>Объявления об аренде</h1>
+    <h1 class="mb-4">Объявления об аренде</h1>
 
     <!-- Блок для поиска -->
     <form method="get" class="mb-4">
-        <div class="row g-3 align-items-center">
-            <div class="col-auto">
-                <label for="id_q" class="visually-hidden">Поиск по названию...</label>
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="id_q" class="form-label">Поиск по названию</label>
                 <input type="text" name="q" id="id_q" class="form-control"
-                       placeholder="Поиск по названию..." value="{{ request.GET.q }}">
-                 <div class="col-auto">
-            <label for="id_price" class="visually-hidden">Макс. цена</label>
-            <input type="number" name="price" id="id_price" class="form-control" placeholder="Макс. цена" value="{{ request.GET.price }}">
-        </div>
+                       placeholder="Например, вечернее платье" value="{{ request.GET.q|default:'' }}">
             </div>
-            <div class="col-auto">
-                <label for="id_location" class="visually-hidden">Город</label>
+            <div class="col-6 col-md-3">
+                <label for="id_price" class="form-label">Макс. цена, ₽</label>
+                <input type="number" name="price" id="id_price" class="form-control" min="0" step="0.01"
+                       placeholder="Макс. цена" value="{{ request.GET.price|default:'' }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="id_location" class="form-label">Город</label>
                 <input type="text" name="location" id="id_location" class="form-control"
-                       placeholder="Город" value="{{ request.GET.location }}">
+                       placeholder="Город" value="{{ request.GET.location|default:'' }}">
             </div>
-            <div class="col-auto">
-                <button type="submit" class="btn btn-primary">Найти</button>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Найти</button>
+                {% if request.GET %}
+                    <a href="{% url 'ad_list' %}" class="btn btn-outline-secondary" title="Сбросить фильтры">✕</a>
+                {% endif %}
             </div>
             {% if user.is_authenticated %}
-                <div class="col-auto">
-                    <a href="{% url 'ad_create' %}" class="btn btn-success">Разместить объявление</a>
+                <div class="col-12">
+                    <a href="{% url 'ad_create' %}" class="btn btn-success">+ Разместить объявление</a>
                 </div>
             {% endif %}
         </div>
     </form>
 
    <!-- Блок для вывода самих объявлений -->
-{% if ads %}
-    <div class="row row-cols-1 row-cols-md-2 g-4"> <!-- Создаем сетку: 1 колонка на мобилках, 2 на десктопе -->
+    <div class="row row-cols-1 row-cols-md-2 g-4">
         {% for ad in ads %}
             <div class="col">
-                <div class="card h-100 shadow-sm"> <!-- Красивая карточка с тенью -->
-                    <div class="card-body d-flex flex-column"> <!-- Используем flexbox для выравнивания -->
+                <div class="card h-100 shadow-sm">
+                    {% if ad.image %}
+                        <img src="{{ ad.image.url }}" class="card-img-top" alt="{{ ad.title }}"
+                             style="height: 220px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
                         <h5 class="card-title">{{ ad.title }}</h5>
                         <p class="card-text flex-grow-1">{{ ad.description|truncatewords:20 }}</p>
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-geo-alt-fill"></i> {{ ad.location }}
+                        </p>
 
-                        <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
                             <div>
                                 <span class="badge bg-primary text-white">{{ ad.price }} ₽/день</span>
+                                {% if ad.avg_rating %}
+                                    <span class="badge bg-warning text-dark">★ {{ ad.avg_rating }}</span>
+                                {% endif %}
                             </div>
                             <a href="{% url 'ad_detail' ad.pk %}" class="btn btn-outline-primary btn-sm stretched-link">
                                 Подробнее
@@ -57,36 +70,40 @@
                 </div>
             </div>
         {% empty %}
-            <div class="alert alert-info" role="alert">
-                Объявлений не найдено. Попробуйте изменить параметры поиска.
+            <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                    Объявлений не найдено. Попробуйте изменить параметры поиска.
+                </div>
             </div>
         {% endfor %}
     </div>
 
     <div class="mt-4">
-        {% if ads.has_other_pages %}
-            <nav aria-label="...">
+        {% if is_paginated %}
+            <nav aria-label="Навигация по страницам">
                 <ul class="pagination justify-content-center">
-                    {% if ads.has_previous %}
-                        <li class="page-item"><a class="page-link" href="?page={{ ads.previous_page_number }}">Назад</a></li>
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Назад</a>
+                        </li>
                     {% endif %}
-                    {% for num in ads.paginator.page_range %}
-                        {% if ads.number == num %}
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
                             <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
-                        {% elif num > ads.number|add:'-3' and num < ads.number|add:'3' %}
-                            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if query_string %}&{{ query_string }}{% endif %}">{{ num }}</a>
+                            </li>
                         {% endif %}
                     {% endfor %}
-                    {% if ads.has_next %}
-                        <li class="page-item"><a class="page-link" href="?page={{ ads.next_page_number }}">Вперед</a></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Вперед</a>
+                        </li>
                     {% endif %}
                 </ul>
             </nav>
         {% endif %}
     </div>
-
-{% else %}
-    <p>Объявлений пока нет. Вы можете стать первым!</p>
-{% endif %}
 
 {% endblock %}

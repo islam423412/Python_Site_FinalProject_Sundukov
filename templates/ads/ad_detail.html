@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'ads/base.html' %}
 {% load static %}
 
 {% block title %}{{ ad.title }} — Аренда одежды{% endblock %}
@@ -23,9 +23,15 @@
                     <small><strong>Статус:</strong> {{ ad.get_status_display|title }}</small>
                     
                     {% if request.user.is_staff and ad.status == 'moderation' %}
-                        <div class="d-grid gap-2 d-md-block mt-2">
-                            <a href="{% url 'approve_ad' ad.pk %}" class="btn btn-success btn-sm">✅ Одобрить</a>
-                            <a href="{% url 'reject_ad' ad.pk %}" class="btn btn-danger btn-sm">❌ Отклонить</a>
+                        <div class="d-flex gap-2 mt-2">
+                            <form method="post" action="{% url 'approve_ad' ad.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">✅ Одобрить</button>
+                            </form>
+                            <form method="post" action="{% url 'reject_ad' ad.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">❌ Отклонить</button>
+                            </form>
                         </div>
                     {% endif %}
                 </div>
@@ -75,7 +81,12 @@
     <!-- Блок отзывов -->
     <div class="row">
         <div class="col-lg-8 mx-auto">
-            <h3>Отзывы ({{ reviews.count }})</h3>
+            <h3 class="mb-4">
+                Отзывы ({{ reviews.count }})
+                {% if reviews_avg %}
+                    <span class="badge bg-primary align-middle">{{ reviews_avg }} ★</span>
+                {% endif %}
+            </h3>
 
             <!-- Форма добавления отзыва -->
             {% if user.is_authenticated %}
@@ -121,18 +132,15 @@
                         <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
                     </div>
                     
-                    <!-- Звездный рейтинг -->
+                    <!-- Звездный рейтинг конкретного отзыва -->
                     <div class="mb-2">
-                        {% with '5'|center:reviews_avg as total_stars %} <!-- ИСПРАВЛЕНО: английская 'w' -->
-                            {% for _ in total_stars %}
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
                                 <span class="text-warning">&#9733;</span>
-                            {% endfor %}
-                            {% with '5'|center:5|add:reviews_avg as empty_stars %}
-                                {% for _ in empty_stars %}
-                                    <span class="text-muted">&#9734;</span>
-                                {% endfor %}
-                            {% endwith %}
-                        {% endwith %}
+                            {% else %}
+                                <span class="text-muted">&#9734;</span>
+                            {% endif %}
+                        {% endfor %}
                     </div>
 
                     <p class="mb-1">{{ review.text|linebreaks }}</p>
@@ -158,7 +166,10 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-        <a href="{% url 'ad_delete' ad.pk %}" class="btn btn-danger">Да, удалить навсегда</a>
+        <form method="post" action="{% url 'ad_delete' ad.pk %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Да, удалить навсегда</button>
+        </form>
       </div>
     </div>
   </div>

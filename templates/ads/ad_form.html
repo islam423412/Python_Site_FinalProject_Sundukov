@@ -11,20 +11,22 @@
 {% block content %}
     <h1>{% if object %}Редактировать{% else %}Создать{% endif %} объявление</h1>
 
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
         <!-- Выводит все поля формы -->
         {{ form.as_p }}
 
-        <button type="submit" class="btn btn-primary mt-3">{% if object %}Сохранить изменения{% else %}Опубликовать{% endif %}</button>
+        <button type="submit" class="btn btn-primary mt-3">
+            {% if object %}Сохранить изменения{% else %}Отправить на модерацию{% endif %}
+        </button>
 
         {% if object %}
-            <!-- Кнопка удаления только при редактировании -->
-            <button type="submit" name="delete_button" class="btn btn-danger mt-3 ms-2"
-                onclick="return confirm('Вы уверены, что хотите удалить это объявление?')">
+            <a href="{% url 'ad_detail' object.pk %}" class="btn btn-secondary mt-3 ms-2">Отмена</a>
+            <a href="{% url 'ad_delete' object.pk %}" class="btn btn-danger mt-3 ms-2"
+               onclick="return confirm('Вы уверены, что хотите удалить это объявление?')">
                 Удалить объявление
-            </button>
+            </a>
         {% endif %}
     </form>
 {% endblock %}

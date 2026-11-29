@@ -11,6 +11,7 @@ class AdForm(forms.ModelForm):
     # Переопределяем поле contact_info, чтобы сделать его текстовой областью
     contact_info = forms.CharField(
         widget=forms.Textarea(attrs={
+            'class': 'form-control',
             'rows': 3,
             'placeholder': 'Пример: Telegram: @username, Телефон: +7999...'
         }),
@@ -26,6 +27,7 @@ class AdForm(forms.ModelForm):
             'price',
             'location',
             'contact_info',
+            'image',
         ]
 
         widgets = {
@@ -33,7 +35,7 @@ class AdForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
             'price': forms.NumberInput(attrs={'class': 'form-control'}),
             'location': forms.TextInput(attrs={'class': 'form-control'}),
-            'image': forms.ClearableFileInput(attrs={'class': 'form-control-file'}),
+            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
 

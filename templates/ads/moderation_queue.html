@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'ads/base.html' %}
 {% load static %}
 
 {% block title %}Модерация объявлений{% endblock %}
@@ -17,15 +17,17 @@
                     </div>
                     <p class="mb-1">{{ ad.description|truncatewords:20 }}</p>
                     <small>Локация: {{ ad.location }}</small>
-                    <div class="mt-2">
+                    <div class="mt-2 d-flex gap-2">
                         <!-- Кнопка Одобрить -->
-                        <a href="{% url 'approve_ad' ad.pk %}" class="btn btn-success btn-sm me-2">
-                            ✅ Одобрить
-                        </a>
+                        <form method="post" action="{% url 'approve_ad' ad.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm">✅ Одобрить</button>
+                        </form>
                         <!-- Кнопка Отклонить -->
-                        <a href="{% url 'reject_ad' ad.pk %}" class="btn btn-danger btn-sm">
-                            ❌ Отклонить
-                        </a>
+                        <form method="post" action="{% url 'reject_ad' ad.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">❌ Отклонить</button>
+                        </form>
                     </div>
                 </div>
             {% endfor %}

@@ -49,3 +49,10 @@ Python >= 3.9
 База данных PostgreSQL (рекомендуется), либо SQLite для тестов.
 
 Переменные окружения берутся из файла .env, пример которого лежит в корне как .env.example.
+
+🧪 Запуск тестов
+
+Тесты не требуют запущенного PostgreSQL — используется отдельный модуль настроек на SQLite:
+
+bash
+python manage.py test ads --settings=clothing_rent.test_settings

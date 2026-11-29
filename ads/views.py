@@ -1,17 +1,15 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
-from django.db.models import Avg
-from django.http import HttpRequest, HttpResponseRedirect
+from django.db.models import Avg, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .forms import AdForm, ReviewForm
-from .models import Ad, Review
+from .models import Ad
 
 
 class AdListView(ListView):
@@ -22,49 +20,50 @@ class AdListView(ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        """Фильтрация объявлений"""
-        query = self.request.GET.get("q")
-        location_filter = self.request.GET.get("location")
+        """Фильтрация объявлений по поиску, локации и максимальной цене"""
+        query = self.request.GET.get('q')
+        location_filter = self.request.GET.get('location')
+        price_max = self.request.GET.get('price')
 
         # Показываем только опубликованные
-        queryset = Ad.objects.filter(status="published").order_by("-created_at")
+        queryset = Ad.objects.filter(status='published').order_by('-created_at')
 
         if query:
-            queryset = queryset.filter(title__icontains=query) | queryset.filter(
-                description__icontains=query)
+            queryset = queryset.filter(
+                Q(title__icontains=query) | Q(description__icontains=query)
+            )
 
         if location_filter:
             queryset = queryset.filter(location__icontains=location_filter)
 
+        if price_max:
+            try:
+                queryset = queryset.filter(price__lte=float(price_max))
+            except (ValueError, TypeError):
+                pass
+
         return queryset
 
     def get_context_data(self, **kwargs):
-        """Общие данные контекста для списка объявлений"""
+        """Добавляем контекст и расчёт рейтинга для карточек"""
         context = super().get_context_data(**kwargs)
-
-        # В ListView show_contact_info обычно проверяется в цикле шаблона для каждого объекта,
-        # но мы можем передать флаг авторизации
         context['user_authenticated'] = self.request.user.is_authenticated
 
-        # Расчёт рейтинга для списка
-        ads_to_rate = context.get('ads', []) or context.get('object_list', [])
+        # Сохраняем GET-параметры для пагинации
+        params = self.request.GET.copy()
+        params.pop('page', None)
+        context['query_string'] = params.urlencode()
 
+        # Расчёт среднего рейтинга для каждого объявления в списке
+        ads_to_rate = context.get('ads', []) or context.get('object_list', [])
         for ad in ads_to_rate:
             reviews_count = ad.reviews.count()
             avg_rating = None
-            full_stars = []
-            empty_stars = list(range(5))
-
             if reviews_count > 0:
                 avg_val = ad.reviews.aggregate(avg=Avg('rating'))['avg']
                 if avg_val:
                     avg_rating = round(avg_val, 1)
-                    full_stars = list(range(int(round(avg_rating))))
-                    empty_stars = list(range(5 - len(full_stars)))
-
-            setattr(ad, '_reviews_avg', avg_rating)
-            setattr(ad, '_full_stars', full_stars)
-            setattr(ad, '_empty_stars', empty_stars)
+            setattr(ad, 'avg_rating', avg_rating)
 
         return context
 
@@ -75,37 +74,39 @@ class AdDetailView(DetailView):
     template_name = 'ads/ad_detail.html'
     context_object_name = 'ad'
 
+    def get_queryset(self):
+        """Скрытые объявления видят только автор и персонал"""
+        queryset = super().get_queryset()
+        user = self.request.user
+        if user.is_authenticated and user.is_staff:
+            return queryset
+        if user.is_authenticated:
+            return queryset.filter(Q(status='published') | Q(author=user))
+        return queryset.filter(status='published')
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         ad = self.object
 
-        # 1. Считаем средний рейтинг
-        # Используем aggregate, чтобы не делать лишних запросов
-        from django.db.models import Avg
-        avg_rating = ad.reviews.aggregate(Avg('rating'))['rating__avg']
+        # Список отзывов с авторами
+        context['reviews'] = ad.reviews.select_related('author').order_by('-created_at')
 
+        # Средний рейтинг
+        avg_rating = ad.reviews.aggregate(avg=Avg('rating'))['avg']
         if avg_rating:
-            avg_rating = round(avg_rating, 1)
-            context['reviews_avg'] = avg_rating
-            # Считаем количество закрашенных звезд (округляем вверх)
-            import math
-            full_count = math.ceil(avg_rating)
-            empty_count = 5 - full_count
+            context['reviews_avg'] = round(avg_rating, 1)
         else:
             context['reviews_avg'] = None
-            full_count = 0
-            empty_count = 5
 
-        # 2. Передаем списки для циклов в шаблоне
-        context['full_stars'] = range(full_count)
-        context['empty_stars'] = range(empty_count)
-
-        # 3. Передаем форму (не забудь про неё!)
-        from .forms import ReviewForm  # проверь правильность импорта
-        if self.request.user.is_authenticated:
+        # Форма отзыва всегда в контексте (рендерится только для авторизованных)
+        if 'review_form' not in context:
             context['review_form'] = ReviewForm()
 
-        context['show_contact_info'] = self.request.user == ad.author or self.request.user.is_staff
+        # Контакты видны автору и персоналу
+        user = self.request.user
+        context['show_contact_info'] = (
+            user.is_authenticated and (user == ad.author or user.is_staff)
+        )
 
         return context
 
@@ -122,8 +123,7 @@ class AdDetailView(DetailView):
             return redirect('ad_detail', pk=self.object.pk)
 
         # Если форма не валидна, возвращаем контекст с ошибками
-        context = self.get_context_data()
-        context['review_form'] = form
+        context = self.get_context_data(review_form=form)
         return self.render_to_response(context)
 
 
@@ -153,7 +153,25 @@ class AdUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return obj.author == self.request.user or self.request.user.is_staff
 
     def handle_no_permission(self):
+        if not self.request.user.is_authenticated:
+            return super().handle_no_permission()
         raise PermissionDenied("У вас нет прав для редактирования этого объявления.")
+
+    def get_success_url(self):
+        return reverse_lazy('ad_list')
+
+    def post(self, request, *args, **kwargs):
+        """Обработка кнопки удаления из формы редактирования"""
+        self.object = self.get_object()
+        if 'delete_button' in request.POST:
+            return redirect('ad_delete', pk=self.object.pk)
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        # При редактировании обычным пользователем объявление уходит на повторную модерацию
+        if not self.request.user.is_staff:
+            form.instance.status = 'moderation'
+        return super().form_valid(form)
 
 
 class AdDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -167,6 +185,8 @@ class AdDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         return obj.author == self.request.user or self.request.user.is_staff
 
     def handle_no_permission(self):
+        if not self.request.user.is_authenticated:
+            return super().handle_no_permission()
         raise PermissionDenied("У вас нет прав для удаления этого объявления.")
 
 
@@ -194,7 +214,9 @@ def moderation_queue(request):
 
 @staff_member_required
 def approve_ad(request, pk):
-    """Одобрение объявления"""
+    """Одобрение объявления (только POST)"""
+    if request.method != 'POST':
+        return redirect('moderation_queue')
     ad = get_object_or_404(Ad, pk=pk)
     ad.status = 'published'
     ad.save()
@@ -203,7 +225,9 @@ def approve_ad(request, pk):
 
 @staff_member_required
 def reject_ad(request, pk):
-    """Отклонение объявления"""
+    """Отклонение объявления (только POST)"""
+    if request.method != 'POST':
+        return redirect('moderation_queue')
     ad = get_object_or_404(Ad, pk=pk)
     ad.status = 'draft'
     ad.save()

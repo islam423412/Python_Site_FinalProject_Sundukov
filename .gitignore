@@ -21,3 +21,14 @@ staticfiles/
 # Build artifacts
 dist/
 build/
+
+# Тестовые артефакты
+test_db.sqlite3
+.pytest_cache/
+
+# Устаревшая копия проекта внутри clothing_rent/ (актуальная версия — в корне)
+clothing_rent/ads/
+clothing_rent/clothing_rent/
+clothing_rent/templates/
+clothing_rent/manage.py
+clothing_rent/rent/
