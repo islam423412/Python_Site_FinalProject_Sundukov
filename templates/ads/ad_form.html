@@ -9,24 +9,65 @@
 {% endblock %}
 
 {% block content %}
-    <h1>{% if object %}Редактировать{% else %}Создать{% endif %} объявление</h1>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="cr-ad-form">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="bi bi-{% if object %}pencil-square{% else %}plus-circle{% endif %} fs-2 text-primary me-3"></i>
+                    <h1 class="mb-0 h2">
+                        {% if object %}Редактировать объявление{% else %}Создать объявление{% endif %}
+                    </h1>
+                </div>
 
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
 
-        <!-- Выводит все поля формы -->
-        {{ form.as_p }}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
 
-        <button type="submit" class="btn btn-primary mt-3">
-            {% if object %}Сохранить изменения{% else %}Отправить на модерацию{% endif %}
-        </button>
+                    {% for field in form %}
+                        <div class="mb-4">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ field }}
 
-        {% if object %}
-            <a href="{% url 'ad_detail' object.pk %}" class="btn btn-secondary mt-3 ms-2">Отмена</a>
-            <a href="{% url 'ad_delete' object.pk %}" class="btn btn-danger mt-3 ms-2"
-               onclick="return confirm('Вы уверены, что хотите удалить это объявление?')">
-                Удалить объявление
-            </a>
-        {% endif %}
-    </form>
+                            {% if field.help_text %}
+                                <small class="form-text">{{ field.help_text|safe }}</small>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in field.errors %}
+                                        <div><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-2"></i>
+                            {% if object %}Сохранить изменения{% else %}Отправить на модерацию{% endif %}
+                        </button>
+
+                        {% if object %}
+                            <a href="{% url 'ad_detail' object.pk %}" class="btn btn-outline-secondary px-4">Отмена</a>
+                            <a href="{% url 'ad_delete' object.pk %}" class="btn btn-outline-danger px-4"
+                               onclick="return confirm('Вы уверены, что хотите удалить это объявление?')">
+                                <i class="bi bi-trash3 me-1"></i>Удалить объявление
+                            </a>
+                        {% else %}
+                            <a href="{% url 'ad_list' %}" class="btn btn-outline-secondary px-4">Отмена</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 {% endblock %}

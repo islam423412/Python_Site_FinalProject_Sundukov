@@ -112,9 +112,8 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# ВНИМАНИЕ: Папки 'static' в корне проекта нет, поэтому закомментировано, чтобы убрать Warning W004
-# Если ты создашь папку 'static' в корне (рядом с manage.py), раскомментируй строку ниже:
-# STATICFILES_DIRS = [BASE_DIR / "static"]
+# Папка 'static' в корне проекта (рядом с manage.py) — содержит custom.css
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 # Media files (User uploaded content like ad images)
 MEDIA_URL = '/media/'

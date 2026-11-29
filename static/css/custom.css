@@ -1,0 +1,392 @@
+/* ============================================================
+   Clothing Rent — Кастомные стили
+   ============================================================ */
+
+/* ---------- Base ---------- */
+:root {
+    --cr-primary: #6c5ce7;
+    --cr-primary-dark: #5a4bd1;
+    --cr-primary-light: #897fff;
+    --cr-accent: #00cec9;
+    --cr-bg: #f0f0f5;
+    --cr-card-bg: #ffffff;
+    --cr-text: #2d3436;
+    --cr-text-muted: #636e72;
+    --cr-shadow: 0 4px 20px rgba(108, 92, 231, 0.08);
+    --cr-shadow-hover: 0 8px 30px rgba(108, 92, 231, 0.18);
+    --cr-radius: 16px;
+}
+
+body {
+    background-color: var(--cr-bg);
+    font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+    color: var(--cr-text);
+    min-height: 100vh;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: #fff !important;
+    letter-spacing: 0.5px;
+}
+
+.navbar-brand:hover {
+    color: #fff !important;
+}
+
+.navbar .nav-link {
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.navbar .nav-link:hover {
+    color: var(--cr-accent) !important;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary,
+.btn-success,
+.btn-warning {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 10px rgba(108, 92, 231, 0.2);
+}
+
+.btn-primary:hover,
+.btn-success:hover,
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 16px rgba(108, 92, 231, 0.3);
+}
+
+.btn-outline-primary,
+.btn-outline-secondary {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--cr-primary);
+    border-color: var(--cr-primary);
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* ---------- Page wrapper ---------- */
+.cr-page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ---------- Cards (ads) ---------- */
+.cr-card {
+    background: var(--cr-card-bg);
+    border: none;
+    border-radius: var(--cr-radius);
+    box-shadow: var(--cr-shadow);
+    overflow: hidden;
+    transition: all 0.35s ease;
+    height: 100%;
+}
+
+.cr-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--cr-shadow-hover);
+}
+
+.cr-card .card-img-top {
+    border-radius: 0;
+}
+
+.cr-card .card-body {
+    padding: 1.5rem;
+}
+
+.cr-card .card-title {
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+}
+
+.cr-card .card-text {
+    color: var(--cr-text-muted);
+    line-height: 1.5;
+}
+
+/* ---------- Badges ---------- */
+.badge {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* ---------- Search form ---------- */
+.cr-search-form {
+    background: #fff;
+    border-radius: var(--cr-radius);
+    padding: 1.5rem;
+    box-shadow: var(--cr-shadow);
+}
+
+.cr-search-form .form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--cr-text-muted);
+    margin-bottom: 0.35rem;
+}
+
+.cr-search-form .form-control {
+    border-radius: 10px;
+    border: 2px solid #e8e8f0;
+    padding: 0.65rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.cr-search-form .form-control:focus {
+    border-color: var(--cr-primary);
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+/* ---------- Auth forms (login / register) ---------- */
+.cr-auth-card {
+    background: #fff;
+    border: none;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(108, 92, 231, 0.12);
+    padding: 2.5rem;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.cr-auth-card h2 {
+    font-weight: 700;
+    color: var(--cr-text);
+}
+
+.cr-auth-card .form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--cr-text-muted);
+    margin-bottom: 0.35rem;
+}
+
+.cr-auth-card .form-control {
+    border-radius: 10px;
+    border: 2px solid #e8e8f0;
+    padding: 0.75rem 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.cr-auth-card .form-control:focus {
+    border-color: var(--cr-primary);
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+.cr-auth-card input[type="password"],
+.cr-auth-card input[type="text"],
+.cr-auth-card input[type="email"],
+.cr-auth-card input[type="number"] {
+    background-color: #fafaff;
+}
+
+/* ---------- Ad form ---------- */
+.cr-ad-form {
+    background: #fff;
+    border: none;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(108, 92, 231, 0.1);
+    padding: 2.5rem;
+}
+
+.cr-ad-form .form-label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--cr-text);
+    margin-bottom: 0.4rem;
+}
+
+.cr-ad-form .form-control,
+.cr-ad-form .form-select {
+    border-radius: 10px;
+    border: 2px solid #e8e8f0;
+    padding: 0.7rem 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.cr-ad-form .form-control:focus,
+.cr-ad-form .form-select:focus {
+    border-color: var(--cr-primary);
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+.cr-ad-form .form-text {
+    font-size: 0.85rem;
+    color: var(--cr-text-muted);
+}
+
+/* ---------- File input ---------- */
+.cr-ad-form input[type="file"] {
+    border: none;
+    padding: 0;
+}
+
+.cr-ad-form .form-check-input {
+    border-radius: 6px;
+}
+
+/* ---------- Ad detail ---------- */
+.cr-detail-image {
+    border-radius: var(--cr-radius);
+    box-shadow: var(--cr-shadow);
+}
+
+/* ---------- Pagination ---------- */
+.pagination {
+    margin-top: 2rem;
+}
+
+.pagination .page-link {
+    border-radius: 10px !important;
+    margin: 0 3px;
+    border: 1px solid #e0e0ea !important;
+    color: var(--cr-text-muted) !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--cr-primary);
+    color: #fff !important;
+    border-color: var(--cr-primary) !important;
+}
+
+.pagination .active .page-link {
+    background-color: var(--cr-primary);
+    color: #fff !important;
+    border-color: var(--cr-primary) !important;
+}
+
+/* ---------- Alerts ---------- */
+.alert {
+    border-radius: 12px;
+    border: none;
+    box-shadow: var(--cr-shadow);
+}
+
+/* ---------- Footer ---------- */
+.cr-footer {
+    background: #1a1a2e;
+    color: #ccc;
+    padding: 2rem 0 1.5rem;
+    margin-top: 3rem;
+    border-radius: var(--cr-radius) var(--cr-radius) 0 0;
+}
+
+.cr-footer a {
+    color: var(--cr-accent);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.cr-footer a:hover {
+    color: #fff;
+}
+
+.cr-footer .footer-divider {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin: 1.5rem 0;
+}
+
+.cr-footer .text-muted-footer {
+    color: #888 !important;
+}
+
+/* ---------- Empty state ---------- */
+.cr-empty {
+    background: #fff;
+    border-radius: var(--cr-radius);
+    box-shadow: var(--cr-shadow);
+    padding: 3rem 2rem;
+    text-align: center;
+}
+
+.cr-empty i {
+    font-size: 3rem;
+    color: var(--cr-primary-light);
+    margin-bottom: 1rem;
+}
+
+/* ---------- Reviews ---------- */
+.cr-review {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: var(--cr-shadow);
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.cr-review .review-stars {
+    letter-spacing: 2px;
+}
+
+/* ---------- Utility ---------- */
+.cr-icon-large {
+    font-size: 1.2rem;
+}
+
+/* ---------- Input groups (auth forms) ---------- */
+.cr-auth-card .input-group-text,
+.input-group-text {
+    border: 2px solid #e8e8f0;
+    border-right: none;
+    border-radius: 10px 0 0 10px;
+    background-color: #fafaff;
+}
+
+.cr-auth-card .input-group .form-control {
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+}
+
+.cr-auth-card .input-group .form-control:focus {
+    border-left: none;
+}
+
+/* ---------- Rating radio buttons ---------- */
+.cr-ad-form ul,
+form ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+input[type="radio"] {
+    accent-color: var(--cr-primary);
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-right: 0.35rem;
+}
+
+/* ---------- File input ---------- */
+input[type="file"] {
+    border: 2px dashed #d8d8e8 !important;
+    border-radius: 10px;
+    background-color: #fafaff;
+    padding: 0.6rem;
+}
+
+/* ---------- Review stars ---------- */
+.review-stars .text-warning {
+    font-size: 1.1rem;
+}

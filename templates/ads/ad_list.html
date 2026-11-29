@@ -5,35 +5,35 @@
 {% block title %}Список объявлений{% endblock %}
 
 {% block content %}
-    <h1 class="mb-4">Объявления об аренде</h1>
+    <h1 class="mb-4"><i class="bi bi-grid-3x3-gap-fill me-2 text-primary"></i>Объявления об аренде</h1>
 
     <!-- Блок для поиска -->
-    <form method="get" class="mb-4">
+    <form method="get" class="cr-search-form mb-4">
         <div class="row g-3 align-items-end">
             <div class="col-12 col-md-4">
-                <label for="id_q" class="form-label">Поиск по названию</label>
+                <label for="id_q" class="form-label"><i class="bi bi-search me-1"></i>Поиск по названию</label>
                 <input type="text" name="q" id="id_q" class="form-control"
                        placeholder="Например, вечернее платье" value="{{ request.GET.q|default:'' }}">
             </div>
             <div class="col-6 col-md-3">
-                <label for="id_price" class="form-label">Макс. цена, ₽</label>
+                <label for="id_price" class="form-label"><i class="bi bi-cash-coin me-1"></i>Макс. цена, ₽</label>
                 <input type="number" name="price" id="id_price" class="form-control" min="0" step="0.01"
                        placeholder="Макс. цена" value="{{ request.GET.price|default:'' }}">
             </div>
             <div class="col-6 col-md-3">
-                <label for="id_location" class="form-label">Город</label>
+                <label for="id_location" class="form-label"><i class="bi bi-geo-alt me-1"></i>Город</label>
                 <input type="text" name="location" id="id_location" class="form-control"
                        placeholder="Город" value="{{ request.GET.location|default:'' }}">
             </div>
             <div class="col-12 col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-grow-1">Найти</button>
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Найти</button>
                 {% if request.GET %}
-                    <a href="{% url 'ad_list' %}" class="btn btn-outline-secondary" title="Сбросить фильтры">✕</a>
+                    <a href="{% url 'ad_list' %}" class="btn btn-outline-secondary" title="Сбросить фильтры"><i class="bi bi-x-lg"></i></a>
                 {% endif %}
             </div>
             {% if user.is_authenticated %}
                 <div class="col-12">
-                    <a href="{% url 'ad_create' %}" class="btn btn-success">+ Разместить объявление</a>
+                    <a href="{% url 'ad_create' %}" class="btn btn-success"><i class="bi bi-plus-circle me-1"></i>Разместить объявление</a>
                 </div>
             {% endif %}
         </div>
@@ -43,23 +43,28 @@
     <div class="row row-cols-1 row-cols-md-2 g-4">
         {% for ad in ads %}
             <div class="col">
-                <div class="card h-100 shadow-sm">
+                <div class="card cr-card h-100">
                     {% if ad.image %}
                         <img src="{{ ad.image.url }}" class="card-img-top" alt="{{ ad.title }}"
                              style="height: 220px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light text-center py-5 d-flex flex-column align-items-center justify-content-center" style="height: 220px;">
+                            <i class="bi bi-image fs-1 text-muted mb-2"></i>
+                            <span class="text-muted small">Фото отсутствует</span>
+                        </div>
                     {% endif %}
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">{{ ad.title }}</h5>
                         <p class="card-text flex-grow-1">{{ ad.description|truncatewords:20 }}</p>
                         <p class="text-muted small mb-2">
-                            <i class="bi bi-geo-alt-fill"></i> {{ ad.location }}
+                            <i class="bi bi-geo-alt-fill me-1"></i>{{ ad.location }}
                         </p>
 
                         <div class="d-flex justify-content-between align-items-center mt-auto">
                             <div>
                                 <span class="badge bg-primary text-white">{{ ad.price }} ₽/день</span>
                                 {% if ad.avg_rating %}
-                                    <span class="badge bg-warning text-dark">★ {{ ad.avg_rating }}</span>
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>{{ ad.avg_rating }}</span>
                                 {% endif %}
                             </div>
                             <a href="{% url 'ad_detail' ad.pk %}" class="btn btn-outline-primary btn-sm stretched-link">
@@ -71,8 +76,10 @@
             </div>
         {% empty %}
             <div class="col-12">
-                <div class="alert alert-info" role="alert">
-                    Объявлений не найдено. Попробуйте изменить параметры поиска.
+                <div class="cr-empty">
+                    <i class="bi bi-search"></i>
+                    <h5>Объявлений не найдено</h5>
+                    <p class="text-muted mb-0">Попробуйте изменить параметры поиска или <a href="{% url 'ad_list' %}">сбросьте фильтры</a>.</p>
                 </div>
             </div>
         {% endfor %}
@@ -84,7 +91,7 @@
                 <ul class="pagination justify-content-center">
                     {% if page_obj.has_previous %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Назад</a>
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"><i class="bi bi-chevron-left me-1"></i>Назад</a>
                         </li>
                     {% endif %}
                     {% for num in page_obj.paginator.page_range %}
@@ -98,7 +105,7 @@
                     {% endfor %}
                     {% if page_obj.has_next %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Вперед</a>
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Вперед<i class="bi bi-chevron-right ms-1"></i></a>
                         </li>
                     {% endif %}
                 </ul>

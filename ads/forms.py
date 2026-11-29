@@ -1,5 +1,43 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 from .models import Ad, Review
+
+
+# --- ФОРМА РЕГИСТРАЦИИ ---
+class RegistrationForm(UserCreationForm):
+    """Регистрация с Bootstrap-классами на полях."""
+
+    email = forms.EmailField(
+        required=False,
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'you@example.com',
+        }),
+        label='Email',
+    )
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password1', 'password2']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'Придумайте имя пользователя',
+        })
+        self.fields['username'].label = 'Имя пользователя'
+        self.fields['password1'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'Минимум 8 символов',
+        })
+        self.fields['password1'].label = 'Пароль'
+        self.fields['password2'].widget.attrs.update({
+            'class': 'form-control',
+            'placeholder': 'Повторите пароль',
+        })
+        self.fields['password2'].label = 'Подтверждение пароля'
 
 
 # --- ФОРМА СОЗДАНИЯ ОБЪЯВЛЕНИЯ ---

@@ -79,61 +79,75 @@
     <hr class="my-5">
 
     <!-- Блок отзывов -->
-    <div class="row">
+    <div class="row mt-5">
         <div class="col-lg-8 mx-auto">
             <h3 class="mb-4">
+                <i class="bi bi-chat-dots-fill me-2 text-primary"></i>
                 Отзывы ({{ reviews.count }})
                 {% if reviews_avg %}
-                    <span class="badge bg-primary align-middle">{{ reviews_avg }} ★</span>
+                    <span class="badge bg-primary align-middle ms-2">{{ reviews_avg }} ★</span>
                 {% endif %}
             </h3>
 
             <!-- Форма добавления отзыва -->
             {% if user.is_authenticated %}
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <form method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="next" value="{{ request.path }}">
-                            
-                            <div class="mb-3">
-                                {{ review_form.text.label_tag }}
-                                {{ review_form.text }}
-                                {% if review_form.text.errors %}
-                                    <div class="text-danger small">{{ review_form.text.errors }}</div>
+                <div class="cr-review">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+
+                        <div class="mb-3">
+                            {{ review_form.text.label_tag }}
+                            {{ review_form.text }}
+                            {% if review_form.text.errors %}
+                                <div class="text-danger small">{{ review_form.text.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 row align-items-center">
+                            <label class="col-sm-3 col-form-label text-start">
+                                <strong>Оценка:</strong>
+                            </label>
+                            <div class="col-sm-9">
+                                {{ review_form.rating }}
+                                {% if review_form.rating.errors %}
+                                    <div class="text-danger small">{{ review_form.rating.errors }}</div>
                                 {% endif %}
                             </div>
-                            
-                            <div class="mb-3 row">
-                                <label class="col-sm-3 col-form-label"><strong>Оценка:</strong></label>
-                                <div class="col-sm-9">
-                                    {{ review_form.rating }}
-                                    {% if review_form.rating.errors %}
-                                        <div class="text-danger small">{{ review_form.rating.errors }}</div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            
-                            <button type="submit" class="btn btn-primary w-100">Отправить отзыв</button>
-                        </form>
-                    </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-send-fill me-2"></i>Отправить отзыв
+                        </button>
+                    </form>
                 </div>
             {% else %}
-                <div class="alert alert-light">
-                    Чтобы оставить отзыв, <a href="{% url 'login' %}?next={{ request.path }}" class="alert-link">авторизуйтесь</a>.
+                <div class="cr-review">
+                    <div class="alert alert-info">
+                        <i class="bi bi-lock-fill me-2"></i>
+                        Чтобы оставить отзыв, <a href="{% url 'login' %}?next={{ request.path }}" class="alert-link">авторизуйтесь</a>.
+                    </div>
                 </div>
             {% endif %}
 
             <!-- Список существующих отзывов -->
             {% for review in reviews %}
-                <div class="border-bottom pb-3 mb-3">
+                <div class="cr-review">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <h5 class="mb-0">{{ review.author.username }}</h5>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+                                 style="width:36px; height:36px; font-weight:600; font-size:0.9rem;">
+                                {{ review.author.username|first|upper }}
+                            </div>
+                            <div>
+                                <strong>{{ review.author.username }}</strong>
+                            </div>
+                        </div>
                         <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
                     </div>
-                    
+
                     <!-- Звездный рейтинг конкретного отзыва -->
-                    <div class="mb-2">
+                    <div class="review-stars mb-2">
                         {% for i in "12345" %}
                             {% if forloop.counter <= review.rating %}
                                 <span class="text-warning">&#9733;</span>
@@ -143,10 +157,14 @@
                         {% endfor %}
                     </div>
 
-                    <p class="mb-1">{{ review.text|linebreaks }}</p>
+                    <p class="mb-0">{{ review.text|linebreaks }}</p>
                 </div>
             {% empty %}
-                <p class="text-center text-muted fst-italic">Будьте первым, кто оставит отзыв об этом предложении!</p>
+                <div class="cr-empty">
+                    <i class="bi bi-chat-square-text"></i>
+                    <h5>Отзывов пока нет</h5>
+                    <p class="text-muted mb-0">Будьте первым, кто оставит отзыв об этом предложении!</p>
+                </div>
             {% endfor %}
         </div>
     </div>
@@ -155,20 +173,24 @@
 
 <!-- Модальное окно подтверждения удаления объявления -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-danger text-white">
-        <h5 class="modal-title" id="deleteModalLabel">Подтверждение удаления</h5>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px; border:none;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title" id="deleteModalLabel">
+            <i class="bi bi-exclamation-triangle text-danger me-2"></i>Удаление объявления
+        </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
       </div>
-      <div class="modal-body">
-        Вы уверены, что хотите удалить объявление «{{ ad.title }}»? Это действие нельзя отменить.
+      <div class="modal-body px-4 pb-4">
+        Вы уверены, что хотите удалить объявление «<strong>{{ ad.title }}</strong>»? Это действие нельзя отменить.
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
         <form method="post" action="{% url 'ad_delete' ad.pk %}" class="d-inline">
           {% csrf_token %}
-          <button type="submit" class="btn btn-danger">Да, удалить навсегда</button>
+          <button type="submit" class="btn btn-danger px-4">
+            <i class="bi bi-trash3 me-1"></i>Да, удалить
+          </button>
         </form>
       </div>
     </div>
